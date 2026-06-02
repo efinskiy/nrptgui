@@ -13,7 +13,7 @@ A Windows GUI tool for managing the **Name Resolution Policy Table (NRPT)** — 
 
 ## Screenshots
 
-> _Add screenshots here after first run._
+![Screenshot](thumbnail.png)
 
 ## Requirements
 
