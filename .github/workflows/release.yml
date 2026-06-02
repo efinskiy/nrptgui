@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build and release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install dependencies
+        run: go mod download
+
+      - name: Install rsrc
+        run: go install github.com/akavel/rsrc@latest
+
+      - name: Generate rsrc.syso from manifest
+        run: rsrc -manifest app.manifest -o rsrc.syso
+
+      - name: Build
+        run: go build -ldflags "-H windowsgui" -o nrptgui.exe .
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "NRPT Manager ${{ github.ref_name }}"
+          body: |
+            ## NRPT Manager ${{ github.ref_name }}
+
+            ### Download
+            Download `nrptgui.exe` below — no installation required.
+
+            ### Requirements
+            - Windows 10 / Windows 11
+            - Administrator privileges (requested automatically on launch)
+
+            ### Changes
+            See [commit history](../../commits/${{ github.ref_name }}) for details.
+          files: nrptgui.exe
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
